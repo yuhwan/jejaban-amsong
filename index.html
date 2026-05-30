@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1f2933" />
+  <title>제자반 암송 1차</title>
+  <style>
+    :root {
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #7b8794;
+      --accent: #2563eb;
+      --accent-soft: #e8efff;
+      --blank: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+        "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: linear-gradient(160deg, #2b3a4a 0%, #1f2933 100%);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      min-height: 100dvh;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      min-height: 600px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #eef1f4;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 0;
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .view.is-active {
+      display: flex;
+    }
+
+    .verse {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .reference {
+      display: inline-block;
+      align-self: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      margin: 0;
+    }
+
+    .text {
+      font-size: 21px;
+      line-height: 1.8;
+      font-weight: 500;
+      margin: 0;
+      word-break: keep-all;
+      letter-spacing: -0.01em;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 2.6em;
+      border-bottom: 2px solid var(--blank);
+      color: transparent;
+      margin: 0 1px;
+      border-radius: 2px;
+    }
+
+    .blank.revealed {
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 0;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .nav-btn.ghost {
+      background: #eef1f4;
+      color: var(--ink);
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .nav-btn.check {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .navbar {
+      display: flex;
+      border-top: 1px solid #eef1f4;
+      margin: 0 -24px;
+    }
+
+    .nav-item {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 12px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.is-active {
+      color: var(--accent);
+    }
+
+    .fade {
+      animation: fade 0.25s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="top">
+      <h1 class="title" id="screen-title">암송 보기</h1>
+      <p class="counter" id="counter">– / –</p>
+    </header>
+
+    <div class="content">
+      <!-- 암송 보기 -->
+      <section class="view is-active" id="view-read">
+        <div class="verse" id="verse">
+          <p class="reference" id="reference">불러오는 중…</p>
+          <p class="text" id="text"></p>
+        </div>
+        <nav class="controls">
+          <button class="nav-btn ghost" id="prev" aria-label="이전 구절">‹ 이전 구절</button>
+          <button class="nav-btn primary" id="next" aria-label="다음 구절">다음 구절 ›</button>
+        </nav>
+      </section>
+
+      <!-- 빈칸 시험 -->
+      <section class="view" id="view-quiz">
+        <div class="verse">
+          <p class="reference" id="q-reference">–</p>
+          <p class="text" id="q-text"></p>
+        </div>
+        <button class="nav-btn check" id="q-check">확인하기</button>
+        <nav class="controls">
+          <button class="nav-btn ghost" id="q-prev" aria-label="이전 구절">‹ 이전 구절</button>
+          <button class="nav-btn primary" id="q-next" aria-label="다음 구절">다음 구절 ›</button>
+        </nav>
+      </section>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="navbar">
+      <button class="nav-item is-active" data-view="read">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h8z"/></svg>
+        <span>암송 보기</span>
+      </button>
+      <button class="nav-item" data-view="quiz">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        <span>빈칸 시험</span>
+      </button>
+    </nav>
+  </main>
+
+  <script>
+    (() => {
+      const counterEl = document.getElementById("counter");
+      const titleEl = document.getElementById("screen-title");
+
+      const refEl = document.getElementById("reference");
+      const textEl = document.getElementById("text");
+      const verseEl = document.getElementById("verse");
+      const prevBtn = document.getElementById("prev");
+      const nextBtn = document.getElementById("next");
+
+      const qRefEl = document.getElementById("q-reference");
+      const qTextEl = document.getElementById("q-text");
+      const qCheckBtn = document.getElementById("q-check");
+      const qPrevBtn = document.getElementById("q-prev");
+      const qNextBtn = document.getElementById("q-next");
+
+      let verses = [];
+      let index = 0;
+      let view = "read";
+      let quizIndex = 0;
+
+      /* ---------- 보기 ---------- */
+      function renderRead() {
+        const v = verses[index];
+        refEl.textContent = v.reference;
+        textEl.textContent = v.text;
+        counterEl.textContent = `${index + 1} / ${verses.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === verses.length - 1;
+        flash(verseEl);
+      }
+
+      function go(delta) {
+        const n = index + delta;
+        if (n < 0 || n >= verses.length) return;
+        index = n;
+        renderRead();
+      }
+
+      /* ---------- 시험 ---------- */
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function makeBlank(phrase) {
+        const span = document.createElement("span");
+        span.className = "blank";
+        span.textContent = phrase;
+        span.style.minWidth = Math.max(2.4, phrase.length * 0.95) + "em";
+        return span;
+      }
+
+      // 직전에 출제한 조합을 기억해 같은 구절이라도 다른 빈칸이 나오게 한다
+      const lastSig = {};
+
+      // 핵심 단어 목록에서 약 3개를 골라 해당 구절을 빈칸으로 만든다
+      function renderWithKeywords(text, keywords) {
+        const count = Math.min(
+          keywords.length,
+          Math.max(2, Math.min(4, Math.round(keywords.length * 0.6)))
+        );
+        let chosen;
+        let sig;
+        let tries = 0;
+        do {
+          chosen = shuffle(keywords.slice()).slice(0, count);
+          sig = chosen.slice().sort().join("|");
+          tries++;
+        } while (sig === lastSig[quizIndex] && tries < 8 && keywords.length > count);
+        lastSig[quizIndex] = sig;
+
+        const intervals = [];
+        chosen.forEach((kw) => {
+          let from = 0;
+          let idx;
+          while ((idx = text.indexOf(kw, from)) !== -1) {
+            const end = idx + kw.length;
+            const overlaps = intervals.some((iv) => idx < iv.end && end > iv.start);
+            if (!overlaps) {
+              intervals.push({ start: idx, end, text: kw });
+              break;
+            }
+            from = idx + 1;
+          }
+        });
+        intervals.sort((a, b) => a.start - b.start);
+
+        let cursor = 0;
+        intervals.forEach((iv) => {
+          if (iv.start > cursor) {
+            qTextEl.appendChild(document.createTextNode(text.slice(cursor, iv.start)));
+          }
+          qTextEl.appendChild(makeBlank(iv.text));
+          cursor = iv.end;
+        });
+        if (cursor < text.length) {
+          qTextEl.appendChild(document.createTextNode(text.slice(cursor)));
+        }
+      }
+
+      // keywords가 없는 구절용 폴백: 의미 있는 어절 약 30%를 랜덤으로 가린다
+      function renderWithRandomWords(text) {
+        const words = text.split(" ");
+        const eligible = words
+          .map((w, i) => ({ w, i }))
+          .filter(({ w }) => w.replace(/[.,'"”’]/g, "").length >= 2)
+          .map(({ i }) => i);
+        const count = Math.max(2, Math.round(eligible.length * 0.3));
+        const blanks = new Set(shuffle(eligible).slice(0, count));
+        words.forEach((word, i) => {
+          qTextEl.appendChild(blanks.has(i) ? makeBlank(word) : document.createTextNode(word));
+          if (i < words.length - 1) qTextEl.appendChild(document.createTextNode(" "));
+        });
+      }
+
+      function renderQuiz() {
+        const v = verses[quizIndex];
+        qRefEl.textContent = v.reference;
+        counterEl.textContent = `${quizIndex + 1} / ${verses.length}`;
+        qTextEl.textContent = "";
+        if (v.keywords && v.keywords.length) {
+          renderWithKeywords(v.text, v.keywords);
+        } else {
+          renderWithRandomWords(v.text);
+        }
+        qCheckBtn.disabled = false;
+        qCheckBtn.textContent = "확인하기";
+        qPrevBtn.disabled = quizIndex === 0;
+        qNextBtn.disabled = quizIndex === verses.length - 1;
+        flash(qTextEl);
+      }
+
+      function reveal() {
+        qTextEl.querySelectorAll(".blank").forEach((el) => el.classList.add("revealed"));
+        qCheckBtn.disabled = true;
+        qCheckBtn.textContent = "정답 표시됨";
+      }
+
+      function goQuiz(delta) {
+        const n = quizIndex + delta;
+        if (n < 0 || n >= verses.length) return;
+        quizIndex = n;
+        renderQuiz();
+      }
+
+      /* ---------- 공통 ---------- */
+      function flash(el) {
+        el.classList.remove("fade");
+        void el.offsetWidth;
+        el.classList.add("fade");
+      }
+
+      function switchView(next) {
+        view = next;
+        document.querySelectorAll(".nav-item").forEach((t) =>
+          t.classList.toggle("is-active", t.dataset.view === next)
+        );
+        document.getElementById("view-read").classList.toggle("is-active", next === "read");
+        document.getElementById("view-quiz").classList.toggle("is-active", next === "quiz");
+        titleEl.textContent = next === "read" ? "암송 보기" : "빈칸 시험";
+        if (next === "read") renderRead();
+        else renderQuiz();
+      }
+
+      /* ---------- 이벤트 ---------- */
+      prevBtn.addEventListener("click", () => go(-1));
+      nextBtn.addEventListener("click", () => go(1));
+      qCheckBtn.addEventListener("click", reveal);
+      qPrevBtn.addEventListener("click", () => goQuiz(-1));
+      qNextBtn.addEventListener("click", () => goQuiz(1));
+      document.querySelectorAll(".nav-item").forEach((t) =>
+        t.addEventListener("click", () => switchView(t.dataset.view))
+      );
+
+      document.addEventListener("keydown", (e) => {
+        if (view !== "read") return;
+        if (e.key === "ArrowLeft") go(-1);
+        if (e.key === "ArrowRight") go(1);
+      });
+
+      let startX = null;
+      verseEl.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      verseEl.addEventListener("touchend", (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+        startX = null;
+      }, { passive: true });
+
+      /* ---------- 데이터 로드 ---------- */
+      fetch("verses.json", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          verses = data;
+          if (!verses.length) throw new Error("empty");
+          renderRead();
+        })
+        .catch(() => {
+          refEl.textContent = "구절을 불러오지 못했어요";
+          textEl.textContent =
+            "이 페이지는 로컬 서버로 열어야 합니다. 폴더에서 터미널을 열고 'python3 -m http.server' 실행 후 브라우저에서 localhost:8000 으로 접속하세요.";
+          counterEl.textContent = "– / –";
+          [prevBtn, nextBtn, qCheckBtn, qPrevBtn, qNextBtn].forEach((b) => (b.disabled = true));
+        });
+    })();
+  </script>
+</body>
+</html>
